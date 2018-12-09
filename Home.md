@@ -2,7 +2,8 @@ Welcome to the CommunityKit wiki!
 
 Stats:
 
-2018-11-12 SLOC: 67259 Issues closed: 9
+2018-11-12 
+SLOC: 67259 Issues closed: 9
 
 2018-11-30 SLOC: 67700 Issues closed: 9
 
