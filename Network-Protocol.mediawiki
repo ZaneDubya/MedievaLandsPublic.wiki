@@ -1,0 +1,594 @@
+This is a description of all packets exchanged between the CanoClient and CanoServer.
+
+It is not 100% up to date, but about 90% correct.
+
+== Packets and client state ==
+Which packets can be sent by the client depends on the client's state. The server explicitly tracks the state of the client at all times. After login is complete, the client must send a message when it moves to a new state, and the server must acknowledge this state change. The server will ignore packets that are not appropriate for the current client's state. 
+
+During the login sequence, client states are:
+* LOGIN_VERIFYING -> LOGIN_VERIFIED -> LOGIN_ENCRYPT_OK -> LOGIN_COMPLETE
+
+Once the login is complete, the client notifies the server that it wishes to view the gallery, and the server acknowledges this.
+* GALLERY
+
+Once the player chooses a character to play with, the client notifies the server that it wishes to move to the street, and server acknowledges this. A client in the street state can move to the tavern, keep, or dungeon state. These three states can only move to the street state. 
+* STREET
+* TAVERN
+* KEEP
+* DUNGEON
+
+A player can also be in a disconnected state, which means that the client recently closed its connection and the server needs to clean up any objects associated with the player.
+* DISCONNECTED
+
+== Packet headers and data types ==
+* All packets begin with u16 PACKET_ID, and u16 PACKET_LENGTH.
+* PACKET_LENGTH is equal to the length of the packet including the header.
+* If PACKET_ID has bit 15 set, packet is compressed. PACKET_LENGTH is the length of the compressed packet + 2b, and is followed by u16 PACKET_LENGTH_UNCOMPRESSED.
+* Strings are always length-prefixed utf-8.
+* GUID is u32. GUID indicates what actor is identified by that ID. 0x8....... are monsters, 0x4....... are items, 0x0....... are characters.
+
+== Login packets ==
+These messages are the login sequence.
+
+=== 0x0001 SMSG_VERIFY_CLIENT ===
+This is the first message sent by the server after the connection is established. It asks the client to send a CMSG_CONNECT packet.
+
+Client state is LOGIN_VERIFYING.
+
+=== 0x0002 CMSG_CONNECT ===
+This is the client's response to SMSG_VERIFY_CLIENT. Any other message will cause the server to close the connection without acknowledgement.
+  u32 Game identifier
+  u32 Client Version
+  u32 Resource Version
+
+=== 0x0003 SMSG_CONNECT_ACK ===
+This is the server's response to CMSG_CONNECT.
+  u16 Response type code
+  str Response string (Only present in some response types)
+
+Allowed responses are:
+  0x0001 Client version and resource matches server's expected values.
+         Client state is now LOGIN_VERIFIED.
+         Next packet sent will be SMSG_ENCRYPTION.
+  0x0002 Client out of date, client must be updated using the url in response string.
+         Connection will be closed without acknowledgement.
+  0x0003 Resource out of date, client must download resources at url in response string.
+         Connection will be closed without acknowledgement.
+  0x0004 Wrong game. Connection will be closed without acknowledgement.
+
+=== 0x0004 SMSG_ENCRYPTION ===
+Server sends encryption key to client.
+  Encrypt Key
+
+=== 0x0005 CMSG_ENCRYPTION_ACK ===
+Client responds to encryption key with encrypted CMSG_CONNECT and client's encryption key. These must match the values in the original CMSG_CONNECT message. If the server approves of this packet, the client's state will be LOGIN_ENCRYPT_OK.
+  u32 Game identifier
+  u32 Client Version
+  u32 Resource Version
+  Encrypt key
+
+=== 0x0006 CMSG_LOGIN ===
+  int  Flags
+       0x0001 = create account, otherwise login
+  str  E-mail
+  str  Password
+
+=== 0x0007 SMSG_LOGIN_ACK ===
+Server's response to CMSG_LOGIN.
+  u16  Response code.
+
+Valid response codes are:
+  0x0000  Unhandled error. The server is not accepting login requests.
+  0x0001  Success!
+          Client state is now LOGIN_COMPLETE.
+          Server expects that client will next send rogue's gallery ready message.
+  0x0002  Failure, incorrect account name or password. Client is disconnected.
+  0x0003  Failure, account in use. Client is disconnected.
+  0x0004  Failure, banned. Client is disconnected.
+  0x0005  Failure, protocol error. Client is disconnected.
+  0x0006  Failure, account limit. Client is disconnected.
+  0x0007  Failure, server locked down. Client is disconnected.
+
+== Anytime packets ==
+These messages can be sent at any time (almost).
+
+=== 0x0020 CMSG_DISCONNECT ===
+Client sends this when disconnecting. It can indicate that it is performing a graceful disconnect, or an instant disconnect.
+  u16  Boolean disconnect is instant if == 1.
+
+=== 0x0021 SMSG_DISCONNECT_ACK ===
+Server's response to CMSG_DISCONNECT. This is only sent when the client is requesting a graceful logoff; if the client has instantly disconnected, the client will not be able to receive this message.
+  u16  If 0, client should disconnect immediately. Otherwise client should wait value seconds.
+
+=== 0x0022 SMSG_KICK ===
+Server sends this when a client is involuntarily disconnected.
+  u16 Kick type
+
+Valid response types are:
+  0x0000  Server is shutting down.
+  0x0001  There was a server error.
+  0x0002  There was a network error.
+  0x0003  Protocol error.
+  0x0004  Client state error (e.g. requested enter dungeon from keep).
+  0x1000  You were kicked.
+  0x1001  You were banned.
+
+=== 0x0023 SMSG_MESSAGE ===
+Server sends this to make client display a message. Many different types of messages.
+  u16  Message type
+  u32  Message sender GUID
+  str  Message sender
+  str  Message
+
+=== 0x0024 CMSG_MESSAGE ===
+Client sends a chat message.
+  u16  Message send type.
+  u32  GUID of intended recipient.
+  str  Message.
+
+=== 0x0025 CMSG_ACTOR_DATA ===
+Client uses this to request data for an actor.
+  u32          Count
+  Count x u32  GUIDs
+
+=== 0x0026 SMSG_ACTOR_DATA_MULTIPLE ===
+Server uses this to send multiple actor data in a single packet.
+  u32       Count
+  Count     SMSG_ACTOR_DATA_SINGLE data (packet without headers)
+
+=== 0x0027 SMSG_ACTOR_DATA_SINGLE ===
+Server sends a single actor's data using this packet.
+  u32 GUID
+  ... Data follows that matches Actor Type Pattern.
+      Actor Type is inferred from GUID.
+
+Note that the server tracks the current state of the player and limits what kind of information the player can request based on their state. For example, when not logged in, player cannot request any information. When in gallery, player can only request information on their own characters. Otherwise, player may request basic character and social data on any character that is logged in, and logged out characters in their guild. Players may request equipment data on themselves only.
+
+==== Player Character Data ====
+
+  u32 CHARACTER_DATA_BITS
+      0x0001  Basic character information
+      0x0002  Character stat information
+      0x0004  Skills_Spells
+      0x0008  Profession
+      0x0010  Equipment
+      0x0020  Inventory
+      0x0040  Social
+  Basic_Information:
+    u8    class
+    u8    race
+    u8    level
+    u8    gender 0=female, 1=male
+    u8    Alignment: 0=harmony, 1=chaos
+    u8    Notoriety: 0=invalid, 1=innocent, 2=guild, 3=attackable
+                     4=criminal, 5=enemy, 6=murderer, 7=immortal
+    u32   Guild_ID
+    u32   appearance_face
+    u32   appearance_head_cover
+    u32   appearance_costume
+    u32   appearance_nose
+    u32   appearance_eye_color
+    u32   appearance_facial
+    str   Name
+    str   Epithet
+  Character_Stats
+    u32   Flags (poisoned, etc)
+    u32   Gold
+    u32   Experience
+    u32   ExpAtNextLevel
+    u16   Health_Current
+    u16   Health_Max
+    u16   Mana_Current
+    u16   Mana_Max
+    u8    Base Strength
+    u8    Base Defense
+    u8    Base Agility
+    u8    Base Initiative
+    u8    Base Dexterity
+    u8    Points Remaining
+  Skills_Spells:
+    u8[24] Skills
+    u8[24] Spells
+  Profession:
+    ~ This is not used yet ~
+  Equipment:
+    u32[6] GUID_Items
+  Inventory:
+    u32[24] GUID_Items
+  Social:
+    u32 account
+    u32 create date
+    u8 blood type
+    str bio
+    
+==== Monster Data ====
+
+==== Item Data ====
+  u32 ITEMS_DATA_BITS
+      0x0001  Basic item information
+      0x0002  Item properties
+      0x0004  Item charges
+  Basic item information:
+    u32 Icon
+    u8  Level requirement (0-255)
+    u8  Race requirement (bitfield, 0-7, 0=usable)
+    u8  Class requirement (bitfield, 0-7, 0=usable)
+    u8  Alignment requirement (bitfield, 0-1, 0=usable)
+    u8  Gender requirement (bitfield, 0-1, 0=usable)
+    u8  Notoriety requirement (bitfield, 0-1, 0=usable)
+    u8  Stack current
+    u8  Stack max
+    u32 BuyPrice
+    u32 SellPrice
+    str Name
+    str Epithet
+  Item charge data:
+    u16 Skill ID on use
+    u8  Rechargable flag
+    u8  BUFFER
+
+=== 0x0028 SMSG_ACTOR_BUFFS ===
+Server updates buffs on a given player/monster.
+    byte   Count
+    [Count x BuffData]
+      byte    BuffType
+      byte[s] BuffData (serialized)
+
+=== 0x0029 UNUSED ===
+
+=== 0x002A SMSG_PARTY ===
+Server shows list of all party members in party. Also used to move players in the party list (for example, when another player is promoted to party leader) and to dissolve the party (set party == just main player). Client starts at assumption that it is in a party of one.
+  u8         Count of party members
+  u32[count] GUIDs
+
+=== 0x002B CMSG_JOIN_REQUEST ===
+Player attempts to join another character or an existing party. Server forwards this request to party leader with SMSG_JOIN_REQUEST. If request is unsuccessful or declined, server responds with text message.
+ u32 GUID of party leader player wishes to join.
+
+=== 0x002C SMSG_JOIN_REQUEST ===
+Server informs party leader of request by character to join.
+  u32 GUID of player requesting to join party.
+
+=== 0x002D CMSG_JOIN_REQUEST_RESPONSE ===
+Party leader responds to request to join party.
+  u8  response code
+      0 == refused
+      1 == allowed
+
+=== 0x002E CMSG_PROMOTE PARTY LEADER ===
+Sent by party leader, promotes identified character to leader if they are alive and in the party.
+  u32 guid of new party leader
+
+=== 0x002F SMSG_PLAY_SOUND ===
+Server commands client software to play a sound.
+    u32 sound to play
+
+=== 0x0030 SMSG_HEARTBEAT ===
+Every 15 seconds, the server sends a heartbeat packet. The client must respond. If the client does not respond within 15 seconds, the server will disconnect the client.
+  u32 packet sequence
+
+=== 0x0031 CMSG_HEARTBEAT_RESPONSE ===
+  u32 packet sequence
+
+=== 0x0032 SMSG_PING ===
+Informs the client what the total ping is between the client and server.
+  u32 total ping in ms
+
+== Gallery packets ==
+The gallery is the interface through which the player manages their roster of available characters.
+
+=== 0x0040 CMSG_GALLERY_LIST ===
+Client will send this after they have received a successful LOGIN_ACK packet and are ready to receive information about their character.
+
+=== 0x0041 SMSG_GALLERY_LIST_ACK ===
+Server acknowledges that client is in the gallery. Server sends list of all characters. If the server sends this a second time, it overwrites the previous character list.
+  u8         count of slots.
+  slot[count]
+   if slot is empty:
+     u32 0xffffffff
+   if slot has mobile:
+    u32 guid
+    xxx public character sheet data
+
+=== 0x0042 CMSG_DELETE_CHARACTER ===
+Client identifies character to delete by GUID.
+  u32 GUID to delete
+
+=== 0x0043 SMSG_DELETE_CHARACTER_ACK ===
+Server responds to request to delete character. If delete was successful, client should send CMSG_CHARACTER_LIST_REQUEST again.
+  u8 Response code.
+
+=== 0x0044 CMSG_CREATE_CHARACTER ===
+This is sent at the end of character creation. It includes all options selected in the character creation screen.
+
+=== 0x0045 SMSG_CREATE_CHARACTER_ACK ===
+Server responds to request to create character. If successful, client should send CMSG_CHARACTER_LIST_REQUEST again and wait for response. If failed, client should show error message and then exit character creation screen.
+
+=== 0x0046 CMSG_CHOOSE_CHARACTER ===
+Player selects a character from the gallery.
+  u32  guid of character that player wishes to play.
+
+=== 0x0047 SMSG_CHOOSE_CHARACTER_ACK ===
+This is the packet that tells the player they have successfully chosen a character. The client should, after receiving this packet, move to the street if it was successful. If not successful, client should show error message, resend CMSG_GALLERY_REQUEST, and wait for response.
+  u8   response code
+  u32  guid logged in with
+
+== Change location packets ==
+
+
+=== 0x0060 CMSG_CHANGE_LOCATION ===
+This packet is used by the client to explicitly request a location change. The packet is u16 location and u16 data.
+
+  0x0001: Street. The central location connecting the Tavern, Keep, and Dungeon locations.
+          While in the street, client may request change_location to Tavern, Keep, and Dungeon.
+          Data: always 0x0000
+          Server will acknowledge with SMSG_CHANGE LOCATION_ACK 0x0001
+  
+  0x0002: Keep. Where the player can modify their character.
+          From here the client may request change_location to Street.
+          Data: always 0x0000
+          Server will acknowledge with SMSG_CHANGE LOCATION_ACK 0x0002.
+  
+  0x0003: Tavern. The social hub of the game.
+          From here the client may request change_location to Street.
+          Data: always 0x0000
+          Server will acknowledge with SMSG_CHANGE LOCATION_ACK 0x0003.
+  
+  0x0004: Dungeon. Where the player can adventure.
+          The player may not directly request change_location from here.
+          Data: indicates entrance used.  
+              0x0001: Start at main entrance.
+              0x0002: Lower entrance: start at last saved entrance, if any.
+          Server will acknowledge with SMSG_CHANGE LOCATION_ACK 0x0004.
+
+== Keep packets ==
+The keep is the interface through which the player updates the character that they are currently playing.
+
+=== 0x0080 SMSG_KEEP_ENTER ===
+Server notifies client that they may enter the keep.
+
+=== 0x0081 SMSG_KEEP_EXIT ===
+Server notifies client that they must exit the keep and enter the street.
+
+=== 0x0082 CMSG_UPDATE_CHARACTER ===
+Client changes epithet, allocates points, etc. Client also includes page of keep that client is looking at.
+
+=== 0x0083 SMSG_UPDATE_CHARACTER_ACK [UNUSED] ===
+Server either approves change, in which case client continues, no change, or denies change, in which case it includes all information about currently played character, and includes page that client was looking at (from CMSG_UPDATE_CHARACTER).
+
+Not used!
+
+=== 0x00084 CMSG_REQUEST_BUY_SELL_INFO [UNUSED] ===
+Client requests all buy/sell prices for all items.
+
+=== 0x00085 SMSG_REQUEST_BUY_SELL_INFO_ACK [UNUSED] ===
+Server responds with list of all items that shop has to buy. These are items.
+
+=== 0x00086 CMSG_BUY_ITEM ===
+Client indicates which item type to buy.
+
+  u16 ItemType of item to buy.
+
+=== 0x00087 SMSG_BUY_ITEM_ACK ===
+Server responds ok or no.
+  u8  ResponseCode
+      0 = OK!
+      1 = Could not buy, error.
+      2 = Could not buy, inventory full.
+      3 = Could not buy, could not afford.
+
+=== 0x00088 CMSG_SELL_ITEM ===
+Client indicates which GUID to sell.
+  u32 Serial of item to sell.
+
+=== 0x00089 CMSG_SELL_ITEM_ACK ===
+Server responds ok or no. Updates gold.
+  u8  ResponseCode
+      0 = OK, sold!
+      1 = Could not sell, error. "You cannot sell that item."
+  u32 New gold
+
+== Dungeon exploration packets 0x0100-0x01FF ==
+
+=== 0x0100 SMSG_MAP_ENTER ===
+Server tells the client to enter a map. This is done whenever the client changes the map, or on first entering the dungeon. The client must load the map and manage its own 'fog of war'.
+
+This packet will be followed shortly by a SMSG_DUNGEON_MOVE packet which will place the character.
+  u16 map id
+
+=== 0x0101 SMSG_DUNGEON_MOVE ===
+Server sends this packet to place a character. The character may have a party associated with them.
+  u8  tile_x
+  u8  tile_y
+  u8  dir 
+  u8  party_count (1 for single person, up to 4)
+  u32[party_count]  GUIDs of party members, leading with party leader.
+
+=== 0x0102 CMSG_MOVE_REQUEST ===
+Sent by the client to move. Nothing will happen until the server verifies the move by sending SMSG_DUNGEON_MOVE. If the move is cancelled, server will send SMSG_MOVE_DENY.
+  u8  direction.
+
+=== 0x0103 CMSG_CHANGE_FACING ===
+Sent by the client to move. Nothing will happen until the server verifies the move by sending SMSG_DUNGEON_MOVE. If the move is cancelled, server will send SMSG_MOVE_DENY.
+  u8  direction.
+
+=== 0x0104 SMSG_MOVE_DENY ===
+This is only used to deny a move. If the move succeeds, server will send SMSG_DUNGEON_MOVE for this party.
+  u16  response code, reason why move failed
+
+=== 0x0105 SMSG_REMOVE_ENTITY ===
+Sent by the server to remove an existing entity from the map. The server should not remove a client that is still on the map.
+  u32  guid to remove
+
+=== 0x0106 CMSG_SKILL_USE ===
+    u16 skill/spell index (in Yserbius, spells are 0x00ii and skills are 0x01ii)
+
+=== 0x0107 SMSG_SKILL_USE_ACK ===
+    u32 guid of using character
+    u16 skill/spell index
+    u8  response code
+    u8  Effect
+
+=== 0x0108 CMSG_USE_ITEM ===
+Client attempts to use an item.
+    u32 GUID 
+
+=== 0x0109 SMSG_USE_ITEM_ACK ===
+Server responds to attempt to use item.
+    u32 GUID 
+    u8  Response code
+    u8  Effect
+
+=== 0x010A CMSG_TRASH_ITEM ===
+Client attempts to destroy an item.
+    u32 GUID
+
+=== 0x010B SMSG_TRASH_ITEM_ACK ===
+Server responds to attempt to trash an item. If failed, followed up with inventory packet.
+    u32 GUID 
+    u8  Response code
+
+=== 0x010C CMSG_DROP_ITEM ===
+Client attempts to drop an item to a target. Possible targets are equipment slots, inventory, quest inventory, other players, or loot windows.
+    u32 GUID of item
+    u32 GUID of target; can be player's guid, in which case this is equip attempt or drop to inventory;
+                        can be another player; slot will be 0, this is giving to another player;
+                        can be 0xffffffff, which is loot window.
+    u8  Slot.
+
+=== 0x010D SMSG_DROP_ITEM_ACK ===
+Server responds to attempt to give an item.
+    u32 GUID (item)
+    u32 GUID (target)
+    u16  Response code
+
+=== 0x010E CMSG_PICK_UP_ITEM ===
+Client attempts to pick up an item. This can also be used to split an item, using the split amount value.
+    u32 GUID of item
+    u16 Desired split amount
+
+=== 0x010F SMSG_PICK_UP_ITEM_ACK ===
+Server responds to attempt to pick up an item. When splitting, if successful, the item 'held' by the cursor will be the original item with the indicated stack amount, and the server will send a new item representing the remainder of the stack. If failure, client must no longer be holding an item and the server will update the client's inventory.
+
+This also be used to force a character to pick up an item.
+    u32 GUID 
+    u8  Response code
+    u16 Split stack amount
+
+=== 0x0110 SMSG_SHOW_SECRETS ===
+Sent by server in respond to CMSG_SKILL_USE. Reveals secrets.
+  u16  speciaType
+       0 = read tracks
+       1 = hidden secrets
+  u16  count
+    u8  tile_x
+    u8  tile_y
+
+=== 0x0111 SMSG_SHOW_LOOT_WINDOW ===
+Sent by server to show a list of items that can be looted.
+  u16        count
+  u32[count] guids of lootable items.
+
+=== 0x0112 SMSG_EXIT_DUNGEON ===
+Sent by server when the player exits the dungeon via the main entrance, or by teleport.
+
+Also sent by the server if you have died. Message box, kick to street.
+
+Client is now in the street. Client does not need to request this (indeed, cannot request via CMSG_CHANGE_LOCATION).
+
+=== 0x0113 CMSG_DUNGEON_PICKUP_LOOT ===
+Client attempts to pick up an item from the loot window.
+
+* u16 index (range of 0-4).
+
+== Battle packets 0x0200-0x02FF ==
+Monsters are entities, like player characters. They have stacks instead of HP (HP is tracked by the server but not revealed to the players).
+
+=== 0x0200 SMSG_BATTLE_STATE ===
+Server sends this (1) when a battle begins, and (2) when a round is complete. It includes a list of all enemies, all players, and where they are located.
+
+The client will respond with CMSG_BATTLE_STATE_ACK. When all players have acknowledged the battle state, the server will unlock input with SMSG_PARTY_READY.
+
+  u8 Player count
+  Players x count
+    u32 guid
+    u16 health
+    u8  grid location
+    u8  status effects
+  u8 Monster count
+  Monsters x count
+    u8  monster type
+    u8  monster level
+    u16 count
+    u8  grid location
+    u8  status effects
+
+=== 0x0201 CMSG_BATTLE_STATE_ACK ===
+Client sends this when it is ready to engage in the battle. All clients must acknowledge before the battle can commence.
+
+=== 0x0202 SMSG_PARTY_READY ===
+Server indicates which players still need to choose an action. This also serves to start a new turn - when the client receives a 'not ready' indication for the player's character, the client should unlock its controls.
+  u8 party_count (must equal party size)
+  u32[count] GUID of player in this slot
+  u8[count] ready_status
+            0 = not ready (has not chosen an action)
+            1 = ready (has chosen an action, controls locked)
+
+=== 0x0203 CMSG_CHOOSE_ACTION ===
+This is sent after the client chooses an action in battle. The client will automatically grey out its actions on choosing a new action, and the server will send a SMSG_PARTY_READY message to all clients, unless all clients have selected an action, in which case a battle round will play.
+
+If the server refuses a player action, it will send the client an error message and send a new SMSG_PARTY_READY message (allowing the client to pick a new action).
+
+Only the party leader can flee. On flee, Server will either respond by ending the battle (sending a 'you successfully fled' message), or by simply sending a 'you failed to escape' message. In either case, the client will grey out its 'flee' icon until it receives a new SMSG_PARTY_READY message.
+  u32  action type
+      1 = fight
+      2 = spell/skill
+      3 = item
+      4 = flee
+  u32 guid of target if needed, otherwise null 0x00000000.
+  u32 guid of item if needed, otherwise null 0x00000000.
+
+=== 0x0204 SMSG_BATTLE_ROUND ===
+Contains a list of everything that happened in a battle round. The server generates this list and then sends it to the clients, which play it like some kind of slideshow at a specific speed, so they all end the show at the same time.
+
+This is a completely separate format that I need to determine, but it should be fairly simple.
+
+=== 0x0205 CMSG_BATTLE_ROUND_PLAYED ===
+Client sends this when they have completed playing the battle round. When all players have checked in, the server will send a READY message beginning the next round of choosing actions. Good way to keep everyone in sync. Of course, if the player misses the battle round check in, the server will automatically move to the next round after a given time.
+
+=== 0x0206 SMSG_BATTLE_END ===
+Server sends this when the battle concludes. Server will then start the enter dungeon sequence as if from scratch. Server will then show a loot window, if any was required by the end of the battle.
+
+  YOU WIN THE BATTLE!
+  You found %x gold pieces and earned %y experience points!
+  (optional) SELECT YOUR TREASURE
+
+Alternatively this can be used to notify the party that they have all died:
+
+The player / entire party has died. Display a message, kick to street.
+
+== Tavern packets 0x0300-0x03FF ==
+This is the social center of the game. At first the only thing you will be able to do is chat, but eventually we will add Bulletin Boards and Mail.
+
+=== 0x0300 UNUNSED ===
+=== 0x0301 UNUNSED ===
+
+=== 0x0302 SMSG_TAVERN_LIST ===
+List of all guids of all persons in the game, with status.
+  u32 count
+  PLAYER x COUNT
+    u32 guid
+    u8  status
+        0 = outside tavern
+        1 = in tavern, chatting
+        other statuses will be added for other activities (bbs/mail).
+        0xff = disconnected, dont add to list or remove from list if already present.
+
+=== 0x0303 SMSG_TAVERN_LIST_UPDATE ===
+Sent when the status of a person changes.
+    u32 guid
+    u8  status as status in SMSG_TAVERN_LIST
+  
+== Parking Lot ==
+
+Guilds?
