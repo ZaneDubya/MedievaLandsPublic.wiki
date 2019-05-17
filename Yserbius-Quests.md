@@ -27,8 +27,9 @@
 ## 03 L1: Hall Of Doors
   - Quest: Find treasure in the center
 ## 04 L1: Treasury
-  - Quest: Find treasure in the center
+  - Quest: Loot the King's Treasury
 ## 05 L1: Soldier's Quarters
+  - Quest: Find treasure in the center
 ## 06 L2: Basement
 ## 07 L2: Palace Corridor
 ## 08 L2: Secret Room (1)
