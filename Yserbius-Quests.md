@@ -1,8 +1,8 @@
-- Rumors of Yserbius
-  - Find rumors in the Mines, Soldier's Quarters, Hall of Doors
+
 - Mines Map
-  - Find KC's Key
-  - Find KC's Lockpick
+  - Quest Items here:
+    - Find KC's Key
+    - Find KC's Lockpick
 - Hall of Doors Map
   - Find treasure in the center
 - Soldiers' Quarters Map
@@ -11,6 +11,13 @@
   - Lockpick -> Key to KC's Palace
   - KC's Key -> Palace Corridor Map
   - Strength -> King's Domicile Map
+
+- Quest: Rumors of Yserbius
+  - Find rumors in the Mines, Soldier's Quarters, Hall of Doors.
+- Quest: Finding the King
+  - Navigate to Cleowyn's Palace
+  - Best the King's Spirit.
+  - Continues to laying the king to rest quest.
 - Castle Gate
 - King Cleowyn's Quest
 - Seasons Quest
