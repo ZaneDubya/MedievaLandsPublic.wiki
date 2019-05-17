@@ -1,8 +1,20 @@
 ## 00 L1: Dungeon Entrance
 ## 01 L1: The Mines
+- Quest: Rumors of Cleowyn
+  - Deep in the dungeon is the Palace of King Cleowyn, which has long since gone dark. Perhaps you can find a way into this abandoned castle?
+  - Hint: "To reach the next level of the dungeon, you need a special key. The key is rumored to be somewhere in the Mines."
+  - "You see an interesting lockpick on the floor. On the shaft are the words - Property of King Cleowyn. The Cro-Lizards you see are also interested in the lockpick."
+  - "On the floor is a key. The grasp bears the Galabryan insignia and the initials KC. It must have belonged to King Cleowyn.  "
+- Quest: Finding the King
+  - Navigate to Cleowyn's Palace
+  - Best the King's Spirit.
+  - Continues to laying the king to rest quest.
 ## 02 L1: Vestibule
+  - Quest: Navigate all four paths in the Vestibule.
 ## 03 L1: Hall Of Doors
+  - Quest: Find treasure in the center
 ## 04 L1: Treasury
+  - Quest: Find treasure in the center
 ## 05 L1: Soldier's Quarters
 ## 06 L2: Basement
 ## 07 L2: Palace Corridor
@@ -38,7 +50,6 @@
     - Find KC's Key
     - Find KC's Lockpick
 - Hall of Doors Map
-  - Find treasure in the center
 - Soldiers' Quarters Map
   - Find treasure in the center
 - Vestibule Map
@@ -48,10 +59,6 @@
 
 - Quest: Rumors of Yserbius
   - Find rumors in the Mines, Soldier's Quarters, Hall of Doors.
-- Quest: Finding the King
-  - Navigate to Cleowyn's Palace
-  - Best the King's Spirit.
-  - Continues to laying the king to rest quest.
 - Castle Gate
 - King Cleowyn's Quest
 - Seasons Quest
