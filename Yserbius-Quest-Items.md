@@ -1,3 +1,5 @@
+- Cleowny's Crown 105, found during rune room exploration, used as part of "Laying king to rest" quest.
+- Cleowyn's Robe 120, found during rune room exploration, used as part of "Laying king to rest" quest.
 - Cleowyn's Lockpick	210, Found in mines, used in one path of the vestibule and to open a door in the great corridor.
 - Cleowyn's Key	211, Found in mines, used in one path of the vestibule and to open a door in the great corridor.
 - Sunbeam Key	212
@@ -6,21 +8,21 @@
 - Hidden Mine Key	215
 - Elfin Cave Key	216
 - Key to Cleowyn's Palace	217
-- O Rune Vowel Key	218
-- E Rune Vowel Key 	219
-- I Rune Vowel Key	220
+- O Rune Vowel Key	218, found during rune room exploration, used up during same quest.
+- E Rune Vowel Key 	219, found during rune room exploration, used up during same quest.
+- I Rune Vowel Key	220, found during rune room exploration, used up during same quest.
 - Wind Knight Key	221
 - Thief's Labyrinth Key	222
 - Voranti's Key	223
 - Key to Back Alley	224
 - Domicile Key	225
 - Lava Key	226
-- Cleowyn's Scepter	227
-- Autumn Seeds	228
-- Winter Waters	229
-- Harvest Horn	230
-- Spring Renewal	231
-- Summer Radiance	232
+- Cleowyn's Scepter	227, found during rune room exploration, used as part of "Laying king to rest" quest.
+- Autumn Seeds	228, found and used in elf village during season's quest.
+- Winter Waters	229, found and used in elf village during season's quest.
+- Harvest Horn	230, found in lab 3, exchanged to start seasons's quest, and for flex metal, protects from tempest winds.
+- Spring Renewal	231, found and used in elf village during season's quest.
+- Summer Radiance	232, found and used in elf village during season's quest.
 - Nature's Robe	233
 - Jack of Spades	234
 - Queen of Spades	235
@@ -36,7 +38,7 @@
 - Yellow Rainbow Gem	245
 - Green Rainbow Gem	246
 - Blue Rainbow Gem	247
-- King's Ring	248
+- King's Ring	248, found in Palace after besting KC's ghost, used to unlock rune room
 - King's Pass	249
 - Cleowyn's Bones	250
 - Thieves' Key	251
