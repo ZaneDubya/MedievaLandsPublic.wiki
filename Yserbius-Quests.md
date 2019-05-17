@@ -1,16 +1,26 @@
 ## 00 L1: Dungeon Entrance
 ## 01 L1: The Mines
-- Quest: Rumors of Cleowyn
-  - Deep in the dungeon is the Palace of King Cleowyn, which has long since gone dark. Perhaps you can find a way into this abandoned castle?
+- Quest: The Palace of King Cleowyn
+  - Deep in the dungeon is the Palace of King Cleowyn. Rumors say the Palace is the source of the monsters in this dungeon. Perhaps you can find a way into this abandoned castle?
+    - Tracking: Find hints in the Mines [0/2].
   - Hint: "To reach the next level of the dungeon, you need a special key. The key is rumored to be somewhere in the Mines."
-  - "You see an interesting lockpick on the floor. On the shaft are the words - Property of King Cleowyn. The Cro-Lizards you see are also interested in the lockpick."
-  - "On the floor is a key. The grasp bears the Galabryan insignia and the initials KC. It must have belonged to King Cleowyn.  "
+    - Tracking: Find a special key in the Mines.
+  - Hint: "King Cleowyn had a special lockpick which opened a set of doors in the Vestibule, leading to his Palace. He was the king of thieves, or so my father told me."
+    - Tracking: Find King Cleowyn's Lockpick in the Mines.
+  - "On the floor is a key. The grasp bears the Galabryan insignia and the initials KC. It must have belonged to King Cleowyn."
+    - Update: You've found the Key of King Cleowyn. Now to find the entrance to his palace.
+  - "You see an interesting lockpick on the floor. On the shaft are the words - Property of King Cleowyn."
+    - Update: You've found the Lockpick of King Cleowyn. Who knows what doors this will open?
+
 - Quest: Finding the King
   - Navigate to Cleowyn's Palace
   - Best the King's Spirit.
   - Continues to laying the king to rest quest.
 ## 02 L1: Vestibule
-  - Quest: Navigate all four paths in the Vestibule.
+- Quest: Navigate all four paths in the Vestibule.
+  - Lockpick -> Key to KC's Palace
+  - KC's Key -> Palace Corridor Map
+  - Strength -> King's Domicile Map
 ## 03 L1: Hall Of Doors
   - Quest: Find treasure in the center
 ## 04 L1: Treasury
@@ -45,20 +55,7 @@
 ## 32 L11: Island Of Eternity
 ## 33 L12: The Unknown
 
-- Mines Map
-  - Quest Items here:
-    - Find KC's Key
-    - Find KC's Lockpick
-- Hall of Doors Map
-- Soldiers' Quarters Map
-  - Find treasure in the center
-- Vestibule Map
-  - Lockpick -> Key to KC's Palace
-  - KC's Key -> Palace Corridor Map
-  - Strength -> King's Domicile Map
-
-- Quest: Rumors of Yserbius
-  - Find rumors in the Mines, Soldier's Quarters, Hall of Doors.
+## Other quests:
 - Castle Gate
 - King Cleowyn's Quest
 - Seasons Quest
