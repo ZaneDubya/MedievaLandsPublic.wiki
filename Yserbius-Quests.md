@@ -13,6 +13,7 @@
       - Update: You've found the Key of King Cleowyn. Now to find the entrance to his palace.
     - "You see an interesting lockpick on the floor. On the shaft are the words - Property of King Cleowyn."
       - Update: You've found the Lockpick of King Cleowyn. Who knows what doors this will open?
+  - COMPLETE: Start "Find the Palace"
 
 - Quest: Finding the King
   - Navigate to Cleowyn's Palace
