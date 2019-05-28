@@ -1,0 +1,1 @@
+This is where I'll be writing notes about the YS quests
