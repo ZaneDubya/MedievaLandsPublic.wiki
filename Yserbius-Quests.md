@@ -1,10 +1,11 @@
-This is where I'll be writing notes about the YS quests.
-
 A Quest object is comprised of one or more start conditions, any number of hints, and one or more tasks.
+
 * Start Conditions determine when the quest begins.
 * Hints are discovered as the player wanders through the dungeon. Hints are not essential to the quest, but helpful to the player.
 * Tasks are necessary to 'complete' the quest. Information about each task is initially hidden, and is revealed when the player comes across an associated hint, or by completing the Task.
-***
+
+## Quest Line: King Cleowyn
+
 Quest: The Keys to the Palace
 
 Start condition: Player enters the Mines map or Vestibule map.
@@ -23,6 +24,10 @@ Summary: Deep in the dungeon is the Palace of King Cleowyn. Rumors say the Palac
   * Complete Task: You've found the Lockpick of King Cleowyn. Who knows what doors this will open?
 
 ***
+
+Quest: The Keys to the Palace
+
+## Quest Line: The Lava Key
 
 Quest: The Pit Bottom
 
