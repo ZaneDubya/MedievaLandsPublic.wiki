@@ -8,8 +8,8 @@ Packets may include data types u8 (unsigned byte), u16 (unsigned short), u32 (un
 ```
     00  u8    byte length, from 0x00 to 0x7f
     01  ascii byte characters, valid values are inclusive of 0x20-0x7f.
-
-SiteClient packets are as follows:
+```
+# SiteClient packets
 
 ## 0x0200  CMSG_CONNECT
 
