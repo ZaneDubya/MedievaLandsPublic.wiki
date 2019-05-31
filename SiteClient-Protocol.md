@@ -11,32 +11,6 @@ Packets may include data types u8 (unsigned byte), u16 (unsigned short), u32 (un
 ```
 # SiteClient packets
 
-
-## 0x0008  SMSG_HEARTBEAT
-
-Server requests client to confirm that it is still connected.
-```
-    00  u16   Opcode = 0x0008
-    02  u16   Length = 12
-    04  u64   c# DateTime object ticks
-```
-## 0x0009  CMSG_HEARTBEAT_RESPONSE
-
-Client responds to server's heartbeat request.
-```
-    00  u16   Opcode = 0x0009
-    02  u16   Length = 12
-    04  u64   object tick value from SMSG_HEARTBEAT packet.
-```
-## 0x000A  SMSG_PING
-
-Server informs client of lag in milliseconds.
-```
-    00  u16   Opcode = 0x0205
-    02  u16   Length = 8
-    04  u32   integer milliseconds lag
-```
-
 ## 0x0200  CMSG_CONNECT
 
 Sent after connection is established with server.
