@@ -19,6 +19,7 @@ Sent after connection is established with server.
     02  u16   Length = 12
     08  u64   Magic token
 ```
+
 ## 0x0201  SMSG_CONNECT_ACK
 
 Server's response to CMSG_CONNECT.
@@ -29,6 +30,7 @@ Server's response to CMSG_CONNECT.
               0x00 = connection not allowed, expect listening socket is closed.
               0x01 = connect ok.
 ```
+
 ## 0x0202  CMSG_DISCONNECT
 
 Client informs server it is disconnecting, followed by closing socket.
@@ -36,6 +38,7 @@ Client informs server it is disconnecting, followed by closing socket.
     00  u16   Opcode = 0x0202
     02  u16   Length = 4
 ```
+
 ## 0x0203  SMSG_DISCONNECT
 
 Server informs client it is disconnecting, followed by closing socket.
@@ -43,24 +46,43 @@ Server informs client it is disconnecting, followed by closing socket.
     00  u16   Opcode = 0x0203
     02  u16   Length = 4
 ```
-## 0x0210  CMSG_RESET_PASSWORD
 
-Client requests to change the specified account's password.
+## 0x0210  CMSG_CONFIRM_EMAIL
+
+SiteClient requests Server to confirm that an e-mail address is associated with an account.
 ```
     00  u16   Opcode = 0x0210
     02  u16   Length = ??
-    04  str   Length-prefixed ascii account name
-              Account names are not case sensitive, and must be all
-              letters and digits, no spaces.
+    04  str   Length-prefixed ascii e-mail
+              E-mail addresses names are not case sensitive.
+```
+## 0x0211  SMSG_CONFIRM_EMAIL
+
+Server responds to SiteClient's request to confirm an e-mail address.
+```
+    00  u16   Opcode = 0x0211
+    02  u16   Length = 5
+    04  u8    Confirm e-mail:
+              00 = Does not exist.
+              01 = Exists.
+```
+## 0x0212  CMSG_RESET_PASSWORD
+
+SiteClient requests to change the password of the account associated with the given e-mail.
+```
+    00  u16   Opcode = 0x0212
+    02  u16   Length = ??
+    04  str   Length-prefixed ascii e-mail
+              E-mail addresses names are not case sensitive.
     ..  str   Length-prefixed ascii new password
               Password characters may be any character between 0x20
               and 0x7f, min length of 6, max length of 16.
 ```
-## 0x0211  SMSG_RESET_PASSWORD
+## 0x0213  SMSG_RESET_PASSWORD
 
 Server responds to client's attempt to change an account password.
 ```
-    00  u16   Opcode = 0x0211
+    00  u16   Opcode = 0x0213
     02  u16   Length = 5
     04  u8    Reset password response:
               00 = Password not changed.
