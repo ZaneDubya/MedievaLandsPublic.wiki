@@ -33,7 +33,7 @@ Server's response to CMSG_CONNECT.
 
 ## 0x0202  CMSG_DISCONNECT
 
-Client informs server it is disconnecting, followed by closing socket.
+SiteClient informs server it is disconnecting, followed by closing socket.
 ```
     00  u16   Opcode = 0x0202
     02  u16   Length = 4
@@ -41,7 +41,7 @@ Client informs server it is disconnecting, followed by closing socket.
 
 ## 0x0203  SMSG_DISCONNECT
 
-Server informs client it is disconnecting, followed by closing socket.
+Server informs SiteClient it is disconnecting, followed by closing socket.
 ```
     00  u16   Opcode = 0x0203
     02  u16   Length = 4
@@ -49,7 +49,7 @@ Server informs client it is disconnecting, followed by closing socket.
 
 ## 0x0210  CMSG_CONFIRM_EMAIL
 
-SiteClient requests Server to confirm that an e-mail address is associated with an account.
+SiteClient requests Server to confirm that at least one account has this e-mail address.
 ```
     00  u16   Opcode = 0x0210
     02  u16   Length = ??
