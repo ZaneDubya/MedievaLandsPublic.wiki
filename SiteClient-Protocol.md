@@ -85,6 +85,8 @@ Server responds to client's attempt to change an account password.
     00  u16   Opcode = 0x0213
     02  u16   Length = 5
     04  u8    Reset password response:
-              00 = Password not changed.
+              00 = Password not changed, unknown reason.
               01 = Password changed.
+              02 = Password not changed, email not associated with any accounts.
+              03 = Password not changed, password does not meet minimum requirements or has bad characters.
 ```
