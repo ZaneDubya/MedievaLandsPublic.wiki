@@ -1,3 +1,4 @@
+I ran this code to fix my mistakes with allowing people to push their attributes much higher than would have been allowed in the base game, and to fix bugs with initial attributes and the thieves shrine.
 
         public virtual void Deserialize(IReader reader) {
             int version = reader.ReadInt();
