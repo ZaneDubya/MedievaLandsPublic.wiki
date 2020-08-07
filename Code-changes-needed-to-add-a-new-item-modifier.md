@@ -7,3 +7,4 @@ Adding a new mod requires at least seven steps. I could get this down to four if
 - Add the sum code to YsItemSystem.
 - Add the override in MedievaItem.
 - Finally, add the game logic code.
+  - This could be in GenericPlayer, YsPlayer, YsBattleMechanics, YsSpellSystem, YsSkillSystem...
