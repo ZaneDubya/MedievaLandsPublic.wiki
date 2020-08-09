@@ -7,7 +7,7 @@ I designed this inheritance schema so I could handle almost any dungeon crawler 
 
 Anyways, to add a new MedievaLands mod to Yserbius, one must, at a minimum:
 
-- Add the declaration to IYsITemTooltipInfo
+- Add the declaration to IYsItemTooltipInfo
 - Add the declaration to classes that implement IYsITemTooltipInfo (YsItem and CanoItemInfo).
 - Add the override to MedievaItem.
 - Add serialization/deserialization routines (in YsItem or GenericItem, as appropriate).
