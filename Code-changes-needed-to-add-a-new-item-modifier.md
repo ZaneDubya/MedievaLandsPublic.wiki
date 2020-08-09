@@ -9,8 +9,8 @@ Anyways, to add a new MedievaLands mod to Yserbius, one must, at a minimum:
 
 - Add the declaration to IYsItemTooltipInfo
 - Add the declaration to classes that implement IYsITemTooltipInfo (YsItem and CanoItemInfo).
-- Add the override to MedievaItem.
 - Add serialization/deserialization routines (in YsItem or GenericItem, as appropriate).
+- Add the override to MedievaItem.
 - Add to client tooltip generation code in UiToolTipItem.GenerateToolTipText()
 - Override the declaration (in YsPlayer or GenericPlayer).
 - Finally, add the game logic code. This could be in YsPlayer, GenericPlayer, YsBattleMechanics, YsSpellSystem, YsSkillSystem...
