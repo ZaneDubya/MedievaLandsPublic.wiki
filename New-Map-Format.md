@@ -1,8 +1,16 @@
 # New map format
 
-Maps are stored in 'cells' of 8x8 tiles. A given map defines its width and height in cell count. A map from the original Ys and Tw game would be 2x2 cells. 1x1 cell maps are acceptable.
+Maps are stored in 'cells' of 4x4 tiles. A given map defines its width and height in cell count. A map from the original Ys and Tw game would be 4x4 cells. 1x1 cell maps are acceptable (but so tiny!).
 
-I use 7bit integers to store data about a tile. A 7bit integer is a number that ranges from 0-2 billion. Values between 0-127 fit in one byte. 128-16,383 fit in 2 bytes. Values less than 2 million fit in 3 bytes. This data type optimizes files size when most of the values are less than 2 million, and is 1/4 the size of a 32bit integer when values are 0-127.
+A map file contains a list of decorations, list of terrain textures, atmospheres...
+
+In addition to the below, I intend to include:
+- Texture blending maps, up to four layers at 16x16x4bit (128 bytes) or 32x32x4bit (512 bytes)
+- Shadow maps at 16x16x1bit (32 bytes) or 32x32x1bit (128 bytes) or 64x64x1bit (512 bytes)
+- Atmospheres (fog, color, lighting).
+- Doodad representation.
+
+I use "7-bit integers" to store tile data. A 7bit is a number that ranges from 0-2 billion. Values between 0-127 fit in one byte. 128-16383 fit in 2 bytes. Values less than 2 million fit in 3 bytes. This data type optimizes files size when most of the values are less than 2 million, and is 1/4 the size of a 32bit integer when values are 0-127.
 
     Cell Data:
     - 7bit    Name (0 = no name)
@@ -19,8 +27,8 @@ I use 7bit integers to store data about a tile. A 7bit integer is a number that 
               .000 0100 = Has atmosphere override If 0, atmosphere is cell's atmosphere.
     
     Height Data:
-    - 7b x 4  Tile Zs.
-      Tiles are composed of 4 quads, with z points at corners, center, and halfway along sides.
+    - 15b x 4  Tile Zs.
+      Each tile is composed of 16 quads, with div points at corners, center, and halfway along sides.
       Hypotenuse for each quad touches center point. Each tile has its own z data for 4 points:
       W halfway side, Center, SW corner, S halfway side. Tiles take other z data from adjacent
       tiles or from the Cell NE z data.
