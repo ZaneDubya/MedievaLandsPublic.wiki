@@ -1,46 +1,80 @@
-Current MedievaLands Map Data
+# New map format
 
-(Ys/Tw/Cw maps, as re-implemented by MedievaLands)
+Maps are stored in 'cells' of 8x8 tiles. A given map defines its width and height in cell count. A map from the original Ys and Tw game would be 2x2 cells. 1x1 cell maps are acceptable.
 
-The original game's map format was restricted in that only two wall textures could be used per map. The same floor texture was used throughout the map (although there was also the option to use water, lava, and pit textures). The original games had hardcoded tile decorations (column in Ys, expanded to two types of columns, pile of bones, shrine, etc in Tw) and wall decorations (tapestry hanging, doors). If a tile had a decoration, it would always use the map floor texture. There was no distance or ceiling textures. Doors were not merely decorations, but also changed blocking (IIRC, the white doors were 'always pass unless overridden by script' and the brown doors were 'never pass unless overridden by script'). There could only be 255 scripts per map, and scripts could only be invoked on arrival into the tile, and four scripts for facing/item/spell use.
+I use 7bit integers to store data about a tile. A 7bit integer is a number that ranges from 0-2 billion. Values between 0-127 fit in one byte. 128-16,383 fit in 2 bytes. Values less than 2 million fit in 3 bytes. This data type optimizes files size when most of the values are less than 2 million, and is 1/4 the size of a 32bit integer when values are 0-127.
 
-Current MedievaLands map format:
+    Cell Data:
+    - 7bit    Name (0 = no name)
+    - 7bit    Default Atmosphere
+    - 7b x 33 Cell NE Z Data. Z points for entire North and East sides (8*2*2+1 shared).
+    
+    Tile Data:
+    
+    Tile Flags:
+    - 7bit    Flags 
+              .000 0001 = Is walkable. If 0, players cannot enter tile by walk movement,
+                          regardless of adjacent tile blocking.
+              .000 0010 = Has blocking data. If 0, all cardinal directions are walkable.
+              .000 0100 = Has atmosphere override If 0, atmosphere is cell's atmosphere.
+    
+    Height Data:
+    - 7b x 4  Tile Zs.
+      Tiles are composed of 4 quads, with z points at corners, center, and halfway along sides.
+      Hypotenuse for each quad touches center point. Each tile has its own z data for 4 points:
+      W halfway side, Center, SW corner, S halfway side. Tiles take other z data from adjacent
+      tiles or from the Cell NE z data.
+    
+    Blocking Data (if FlagBlockingData = 1):
+    bits    Default blocking (can be overridden by map script)
+            .... 0001 = North is default blocked
+            .... 0010 = East is default blocked
+            .... 0100 = South is default blocked
+            .... 1000 = West is default blocked
+    
+    Atmosphere Data (if HasAtmosphereOverride = 1):
+    7bit    Atmosphere type
+    
+    Decoration (Deco) Data:
+    7bit    Deco count
+            For each deco:
+            7bit deco type
+            .... deco data
 
-            BinaryFileWriter writer = new BinaryFileWriter(path, false);
-            // header is 16 bytes:
-            writer.Write((ushort)55353); // magic number indicating map
-            writer.Write((ushort)0x0001); // map version
-            writer.Write((byte)16); // tile width
-            writer.Write((byte)16); // tile height
-            writer.Write((byte)map.Header[0]); // first wall index
-            writer.Write((byte)map.Header[1]); // second wall index
-            writer.Write((byte)map.Header[2]); // floor index
-            while (writer.Position != 16) {
-                writer.Write((byte)0x00);
-            }
-            // each tile is 16 bytes, only 13 bytes are used:
-            for (int i = 0; i < map.Tiles.Length; i++) {
-                writer.Write((byte)map.Tiles[i].Data[0]); // walls
-                writer.Write((byte)map.Tiles[i].Data[1]); // n door / wall deco
-                writer.Write((byte)map.Tiles[i].Data[2]); // e door / wall deco
-                writer.Write((byte)map.Tiles[i].Data[3]); // s door / wall deco
-                writer.Write((byte)map.Tiles[i].Data[4]); // w door / wall deco
-                writer.Write((byte)map.Tiles[i].Data[5]); // n exit event
-                writer.Write((byte)map.Tiles[i].Data[6]); // e exit event
-                writer.Write((byte)map.Tiles[i].Data[7]); // s exit event
-                writer.Write((byte)map.Tiles[i].Data[8]); // w exit event
-                writer.Write((byte)map.Tiles[i].Data[9]); // on enter event script
-                writer.Write((byte)map.Tiles[i].Data[10]); // on enter encounter script
-                writer.Write((byte)map.Tiles[i].Data[11]); // floor / whole tile obstruction / deco
-                writer.Write((byte)map.Tiles[i].Data[12]); // unsure what this is
-                writer.Write((byte)0); // buffer
-                writer.Write((byte)0); // buffer
-                writer.Write((byte)0); // buffer
-            }
-            writer.Close();
+    Event Data:
+    7bit    Event count
+            For each Event:
+            7bit event type
+            7bit event index (per map)
 
-There's a lot of room for improvement here!
+## Decoration Types (hex value):
+  - 00 floor
+       7bit    floor index
+  - 01 2 floors with blend map
+       7bit    floor index 0
+       7bit    floor index 1
+       7bit    blend map index
+  - 02 n wall sprite
+  - 03 n wall sprite
+  - 04 n wall sprite
+  - 05 n wall sprite
+  - 7f 3d model
+       sbyte   x offset from tile center
+       sbyte   y offset from tile center
+       sbyte   z offset from tile center
+       sbyte   x rotation
+       sbyte   y rotation
+       sbyte   z rotation
+       7bit    model index
 
-First off, I'm going to expand on the original format by allowing a map to use any wall texture desired. I will remap the existing wall textures to a new set of indexes, constant across all games. For decorations, I'll include these as a list, not one per wall. I'll add blocking to the map script itself.
-
-In future iterations, I'll also add distance and ceiling objects, and allow decorations to be placed anywhere in the tile. This will allow placement of 3d models in the (near? far?) future.
+## Event Types (hex value):
+   - 00 on arrive
+   - 01 on depart
+   - 10 on face n
+   - 11 on face e
+   - 12 on face s
+   - 13 on face w
+   - 20 on move n
+   - 21 on move e
+   - 22 on move s
+   - 23 on move w
