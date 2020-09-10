@@ -15,23 +15,16 @@ I use "7-bit integers" to store tile data. A 7bit is a number that ranges from 0
     Cell Data:
     - 7bit    Name (0 = no name)
     - 7bit    Default Atmosphere
-    - 7b x 33 Cell NE Z Data. Z points for entire North and East sides (8*2*2+1 shared).
-    
-    Tile Data:
-    
-    Tile Flags:
+    - 7bx155  Tile Zs. Entire cell is 9x9+8x8 vertexes. Each tile is 16 quads, for a total of 256 or 512 polys.
+
+    Tile Data (x16):
+
+   Flags:
     - 7bit    Flags 
               .000 0001 = Is walkable. If 0, players cannot enter tile by walk movement,
                           regardless of adjacent tile blocking.
               .000 0010 = Has blocking data. If 0, all cardinal directions are walkable.
               .000 0100 = Has atmosphere override If 0, atmosphere is cell's atmosphere.
-    
-    Height Data:
-    - 15b x 4  Tile Zs.
-      Each tile is composed of 16 quads, with div points at corners, center, and halfway along sides.
-      Hypotenuse for each quad touches center point. Each tile has its own z data for 4 points:
-      W halfway side, Center, SW corner, S halfway side. Tiles take other z data from adjacent
-      tiles or from the Cell NE z data.
     
     Blocking Data (if FlagBlockingData = 1):
     bits    Default blocking (can be overridden by map script)
