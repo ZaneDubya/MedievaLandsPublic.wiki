@@ -2,15 +2,38 @@
 
 Maps are stored in 'cells' of 4x4 tiles. A given map defines its width and height in cell count. A map from the original Ys and Tw game would be 4x4 cells. 1x1 cell maps are acceptable (but so tiny!).
 
-A map file contains a list of decorations, list of terrain textures, atmospheres...
-
 In addition to the below, I intend to include:
 - Texture blending maps, up to four layers at 16x16x4bit (128 bytes) or 32x32x4bit (512 bytes)
 - Shadow maps at 16x16x1bit (32 bytes) or 32x32x1bit (128 bytes) or 64x64x1bit (512 bytes)
 - Atmospheres (fog, color, lighting).
 - Doodad representation.
 
-I use "7-bit integers" to store tile data. A 7bit is a number that ranges from 0-2 billion. Values between 0-127 fit in one byte. 128-16383 fit in 2 bytes. Values less than 2 million fit in 3 bytes. This data type optimizes files size when most of the values are less than 2 million, and is 1/4 the size of a 32bit integer when values are 0-127.
+## Data types
+
+In addition to typical data types (bytes, shorts, integers, floats, etc), I use "7-bit integer" (7bit or 7b) values to store numbers and "Ascii-prefix" (AP) values to store strings.
+
+A 7-bit integer is a number that ranges from 0-2 billion. Values between 0-127 fit in one byte. 128-16383 fit in 2 bytes. Values less than 2 million fit in 3 bytes. This data type optimizes files size when most of the values are less than 2 million, and is 1/4 the size of a 32bit integer when values are 0-127.
+
+An Ascii-Prefix is a 8bit ascii string (8 bits per character, space character is 0x20), prefixed by a 7-bit integer length. It is not zero-terminated.
+
+## Map Data
+
+    Map Data:
+    - 7bit   Version
+    - 7bit   Flags
+             ...
+    - 7bx2   Width, Height in Cells
+    Cell Offsets:
+    - i32xWH 32bit integer offsets from file start to all cells (count is width x height)
+    Textures:
+    - 7bit   Texture count
+        For each texture
+        - 7bit   Index value (lookup index used by cells)
+        - AP7xC  Ascii texture path, prefixed by 7bit count string length
+                 Textures should be RGBA (path.ext, always .png).
+                 Second texture (name will be path-x.ext) can be bump(RGB)+specular(A).
+
+### Cell Data
 
     Cell Data:
     - 7bit    Name (0 = no name)
@@ -18,8 +41,7 @@ I use "7-bit integers" to store tile data. A 7bit is a number that ranges from 0
     - 7bx155  Tile Zs. Entire cell is 9x9+8x8 vertexes. Each tile is 16 quads, for a total of 256 or 512 polys.
 
     Tile Data (x16):
-
-   Flags:
+    Flags:
     - 7bit    Flags 
               .000 0001 = Is walkable. If 0, players cannot enter tile by walk movement,
                           regardless of adjacent tile blocking.
