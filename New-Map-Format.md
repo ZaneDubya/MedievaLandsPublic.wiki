@@ -61,6 +61,12 @@ An Ascii-Prefix is a 8bit ascii string (8 bits per character, space character is
     Decoration (Deco) Data:
     7bit    Deco count
             For each deco:
+            7bit deco anchor
+                      0 = north,
+                      1 = east   (models rotate 90), 
+                      2 = south  (models rotate 180), 
+                      3 = west   (models rotate 270), 
+                      4 = center
             7bit deco type
             .... deco data
 
@@ -71,12 +77,11 @@ An Ascii-Prefix is a 8bit ascii string (8 bits per character, space character is
             7bit event index (per map)
 
 ## Decoration Types (hex value):
-  - 00 floor
-       7bit    floor index
-  - 01 2 floors with blend map
-       7bit    floor index 0
-       7bit    floor index 1
-       7bit    blend map index
+  - 00 quad with texture
+       7bit    texture index
+  - 01 quad with two textures
+       7bit    texture index 0
+       7bit    texture index 1, uses alpha map
   - 02 n wall sprite
   - 03 n wall sprite
   - 04 n wall sprite
