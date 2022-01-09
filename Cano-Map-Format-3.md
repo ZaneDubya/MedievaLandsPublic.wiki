@@ -1,7 +1,5 @@
 # New map format
 
-Maps are stored in 'cells' of 4x4 tiles. A given map defines its width and height in cell count. A map from the original Ys and Tw game would be 4x4 cells. 1x1 cell maps are acceptable (but so tiny!).
-
 In addition to the below, I intend to include:
 - Texture blending maps, up to four layers at 16x16x4bit (128 bytes) or 32x32x4bit (512 bytes)
 - Shadow maps at 16x16x1bit (32 bytes) or 32x32x1bit (128 bytes) or 64x64x1bit (512 bytes)
@@ -17,6 +15,9 @@ A 7-bit integer is a number that ranges from 0-2 billion. Values between 0-127 f
 An Ascii-Prefix is a 8bit ascii string (8 bits per character, space character is 0x20), prefixed by a 7-bit integer length. It is not zero-terminated.
 
 ## Map Data
+    Map Header:
+    - 2b     Magic "0xD839"
+    - 2b     Map Format "2"
 
     Map Data:
     - 7bit   Version
