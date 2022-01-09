@@ -1,5 +1,9 @@
 # New map format
 
+Map is organized in cells of 4x4 tiles. A map may be any size, so long as it is in cells.
+
+Cells are read left to right, top to bottom.
+
 In addition to the below, I intend to include:
 - Texture blending maps, up to four layers at 16x16x4bit (128 bytes) or 32x32x4bit (512 bytes)
 - Shadow maps at 16x16x1bit (32 bytes) or 32x32x1bit (128 bytes) or 64x64x1bit (512 bytes)
