@@ -54,14 +54,17 @@ Map is stored as tiles. Tiles are read left to right, top to bottom.
             7bit event type
             7bit event index (per map)
 
-## Event Types (hex value):
-   - 00 on arrive
-   - 01 on depart
-   - 10 on face n
-   - 11 on face e
-   - 12 on face s
-   - 13 on face w
-   - 20 on move n
-   - 21 on move e
-   - 22 on move s
-   - 23 on move w
+## Event Types:
+   - 0x00 on arrive
+   - 0x01 on depart
+   - 0x10 on face n
+   - 0x11 on face e
+   - 0x12 on face s
+   - 0x13 on face w
+   - 0x20 on move n
+   - 0x21 on move e
+   - 0x22 on move s
+   - 0x23 on move w
+   - 0x30 on use item
+   - 0x31 on use spell/skill
+   - 0x40 set encounter
